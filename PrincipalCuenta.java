@@ -1,144 +1,189 @@
-import java.util.ArrayList;
 import java.util.Scanner;
 
 public class PrincipalCuenta {
-
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-        ArrayList<Cuenta> cuentas = new ArrayList<>();
-        Cuenta cuentaActual = null;
-        boolean salir = false;
+        Scanner lector = new Scanner(System.in);
 
-        while (!salir) {
-            System.out.println("\nMenú principal");
-            System.out.println("1) Crear Cuenta");
-            System.out.println("2) Conocer la cantidad de Cuentas Creadas");
-            System.out.println("3) Listar Cuentas");
-            System.out.println("4) Seleccionar Cuenta actual");
-            System.out.println("5) Depositar");
-            System.out.println("6) Retirar");
-            System.out.println("7) Consultar Saldo");
-            System.out.println("8) Consultar Estado (toString)");
-            System.out.println("0) Salir");
+        Cuenta[] cuentas = new Cuenta[100];
+        int cantCuentasRegistradas = 0;
+        int cuentaActual = -1;
+        int opcion;
 
-            int opcion;
-            try {
-                opcion = Integer.parseInt(sc.nextLine());
-            } catch (Exception e) {
-                System.out.println("Entrada inválida.");
-                continue;
-            }
+        do {
+            System.out.println("\n Menu Principal:");
+            System.out.println("1. Crear cuenta");
+            System.out.println("2. Conocer la cantidad de cuentas creadas");
+            System.out.println("3. Listar cuentas");
+            System.out.println("4. Seleccionar cuenta actual");
+            System.out.println("5. Asignar nombre del cuenta habiente");
+            System.out.println("6. Depositar");
+            System.out.println("7. Retirar");
+            System.out.println("8. Consultar saldo");
+            System.out.println("9. Consultar estado de la cuenta");
+            System.out.println("10. Salir");
+            System.out.print("Seleccione una opción: ");
+            opcion = lector.nextInt();
+            lector.nextLine();
 
             switch (opcion) {
                 case 1:
-                    System.out.println("\nCreación de cuenta");
-                    System.out.println("Seleccione cómo desea crear la cuenta:");
-                    System.out.println("1) Crear cuenta indicando nombre y saldo inicial");
-                    System.out.println("2) Crear cuenta indicando solo el saldo inicial");
-                    int tipo;
-                    try {
-                        tipo = Integer.parseInt(sc.nextLine());
-                    } catch (Exception e) {
-                        System.out.println("Entrada inválida.");
-                        break;
-                    }
+                    if (cantCuentasRegistradas < cuentas.length) {
+                        int tipoConstructor;
+                        double saldoInicial;
+                        String nombre;
 
-                    if (tipo == 1) {
-                        System.out.print("Nombre del cuentaHabiente: ");
-                        String nombre = sc.nextLine();
-                        System.out.print("Saldo inicial: ");
-                        double saldo = Double.parseDouble(sc.nextLine());
-                        cuentaActual = new Cuenta(nombre, saldo);
-                    } else if (tipo == 2) {
-                        System.out.print("Saldo inicial: ");
-                        double saldo = Double.parseDouble(sc.nextLine());
-                        cuentaActual = new Cuenta(saldo);
-                        // requisito: dejar el objeto en estado consistente
-                        System.out.print("Ingrese el nombre del cuentaHabiente: ");
-                        String nombre = sc.nextLine();
-                        cuentaActual.setNombreCuentaHabiente(nombre);
+                        System.out.println("\n--- Crear cuenta ---");
+                        System.out.println("1. Crear cuenta con nombre y saldo");
+                        System.out.println("2. Crear cuenta solo con saldo");
+                        System.out.print("Seleccione una opción: ");
+                        tipoConstructor = lector.nextInt();
+                        lector.nextLine();
+
+                        if (tipoConstructor == 1) {
+                            System.out.print("Digite el nombre del cuenta habiente: ");
+                            nombre = lector.nextLine();
+                            System.out.print("Digite el saldo inicial: ");
+                            saldoInicial = lector.nextDouble();
+                            lector.nextLine();
+
+                            cuentas[cantCuentasRegistradas] = new Cuenta(nombre, saldoInicial);
+                            System.out.println("Cuenta creada correctamente.");
+                            cantCuentasRegistradas++;
+                        } else if (tipoConstructor == 2) {
+                            System.out.print("Digite el saldo inicial: ");
+                            saldoInicial = lector.nextDouble();
+                            lector.nextLine();
+
+                            cuentas[cantCuentasRegistradas] = new Cuenta(saldoInicial);
+                            System.out.println("Cuenta creada correctamente.");
+                            cantCuentasRegistradas++;
+                        } else {
+                            System.out.println("Opción de constructor no válida.");
+                        }
                     } else {
-                        System.out.println("Opción inválida. No se creó la cuenta.");
-                        break;
+                        System.out.println("No es posible crear más cuentas. Arreglo lleno.");
                     }
-
-                    cuentas.add(cuentaActual);
-                    System.out.println("Cuenta creada exitosamente.");
                     break;
 
                 case 2:
-                    System.out.println("Cantidad de Cuentas Creadas: " + Cuenta.getCantCuentasCreadas());
+                    System.out.println("\nCantidad total de cuentas creadas: " + Cuenta.getCantCuentasCreadas());
                     break;
 
                 case 3:
-                    if (cuentas.isEmpty()) {
+                    System.out.println("\n--- Listado de cuentas ---");
+                    if (cantCuentasRegistradas == 0) {
                         System.out.println("No hay cuentas creadas.");
                     } else {
-                        for (int i = 0; i < cuentas.size(); i++) {
-                            System.out.println((i + 1) + ") " + cuentas.get(i).getCodCuenta());
+                        for (int i = 0; i < cantCuentasRegistradas; i++) {
+                            System.out.println("Índice " + i + ": " + cuentas[i].toString());
                         }
                     }
                     break;
 
                 case 4:
-                    if (cuentas.isEmpty()) {
-                        System.out.println("No hay cuentas creadas.");
+                    System.out.println("\n--- Seleccionar cuenta actual ---");
+                    if (cantCuentasRegistradas == 0) {
+                        System.out.println("No hay cuentas creadas para seleccionar.");
                     } else {
-                        System.out.print("Ingrese el número de la cuenta: ");
-                        int idx = Integer.parseInt(sc.nextLine());
-                        if (idx >= 1 && idx <= cuentas.size()) {
-                            cuentaActual = cuentas.get(idx - 1);
-                            System.out.println("Cuenta seleccionada: " + cuentaActual.getCodCuenta());
+                        System.out.print("Digite el índice de la cuenta a seleccionar: ");
+                        int indiceSeleccionado = lector.nextInt();
+                        lector.nextLine();
+
+                        if (indiceSeleccionado >= 0 && indiceSeleccionado < cantCuentasRegistradas) {
+                            cuentaActual = indiceSeleccionado;
+                            System.out.println("Cuenta actual seleccionada correctamente.");
+                            System.out.println("Cuenta actual: " + cuentas[cuentaActual].getCodCuenta());
                         } else {
-                            System.out.println("Número inválido.");
+                            System.out.println("Índice inválido.");
                         }
                     }
                     break;
 
                 case 5:
-                    if (cuentaActual != null) {
-                        System.out.print("Monto a depositar: ");
-                        double monto = Double.parseDouble(sc.nextLine());
-                        System.out.println("Saldo posterior: " + cuentaActual.depositar(monto));
+                    System.out.println("\n--- Asignar nombre del cuenta habiente ---");
+                    if (cuentaActual == -1) {
+                        System.out.println("Debe seleccionar primero una cuenta actual.");
                     } else {
-                        System.out.println("No hay cuenta seleccionada.");
+                        System.out.print("Digite el nombre del cuenta habiente: ");
+                        String nuevoNombre = lector.nextLine();
+                        cuentas[cuentaActual].setNombreCuentaHabiente(nuevoNombre);
+                        System.out.println("Nombre asignado correctamente.");
                     }
                     break;
 
                 case 6:
-                    if (cuentaActual != null) {
-                        System.out.print("Monto a retirar: ");
-                        double monto = Double.parseDouble(sc.nextLine());
-                        System.out.println("Saldo posterior: " + cuentaActual.retirar(monto));
+                    System.out.println("\n--- Depositar en la cuenta actual ---");
+                    if (cuentaActual == -1) {
+                        System.out.println("Debe seleccionar primero una cuenta actual.");
                     } else {
-                        System.out.println("No hay cuenta seleccionada.");
+                        System.out.print("Digite el monto a depositar: ");
+                        double montoDeposito = lector.nextDouble();
+                        lector.nextLine();
+
+                    if (montoDeposito > 0) {
+                        double nuevoSaldoDeposito = cuentas[cuentaActual].depositar(montoDeposito);
+                        System.out.println("Depósito realizado correctamente.");
+                        System.out.println("Saldo actualizado: " + nuevoSaldoDeposito);
+                    } else {
+                        System.out.println("Monto inválido. El depósito debe ser mayor que cero.");
+                    }
                     }
                     break;
 
                 case 7:
-                    if (cuentaActual != null) {
-                        System.out.println("Saldo actual: " + cuentaActual.getSaldo());
+                    System.out.println("\n--- Retirar de la cuenta actual ---");
+                    if (cuentaActual == -1) {
+                        System.out.println("Debe seleccionar primero una cuenta actual.");
                     } else {
-                        System.out.println("No hay cuenta seleccionada.");
+                        System.out.print("Digite el monto a retirar: ");
+                        double montoRetiro = lector.nextDouble();
+                        lector.nextLine();
+
+                    if (montoRetiro > 0) {
+                        double saldoAntes = cuentas[cuentaActual].getSaldo();
+                        double saldoDespues = cuentas[cuentaActual].retirar(montoRetiro);
+                    
+                        if (saldoDespues < saldoAntes) {
+                            System.out.println("Retiro realizado correctamente.");
+                        } else {
+                            System.out.println("No fue posible realizar el retiro. Fondos insuficientes.");
+                        }
+                    
+                        System.out.println("Saldo actual: " + saldoDespues);
+                    } else {
+                        System.out.println("Monto inválido. El retiro debe ser mayor que cero.");
+                    }
                     }
                     break;
 
                 case 8:
-                    if (cuentaActual != null) {
-                        System.out.println(cuentaActual.toString());
+                    System.out.println("\n--- Consultar saldo de la cuenta actual ---");
+                    if (cuentaActual == -1) {
+                        System.out.println("Debe seleccionar primero una cuenta actual.");
                     } else {
-                        System.out.println("No hay cuenta seleccionada.");
+                        System.out.println("Saldo actual: " + cuentas[cuentaActual].getSaldo());
                     }
                     break;
 
-                case 0:
-                    salir = true;
+                case 9:
+                    System.out.println("\n--- Estado de la cuenta actual ---");
+                    if (cuentaActual == -1) {
+                        System.out.println("Debe seleccionar primero una cuenta actual.");
+                    } else {
+                        System.out.println(cuentas[cuentaActual].toString());
+                    }
+                    break;
+
+                case 10:
+                    System.out.println("\nSaliendo del programa...");
                     break;
 
                 default:
-                    System.out.println("Opción inválida.");
+                    System.out.println("\nOpción inválida. Intente nuevamente.");
             }
-        }
-        sc.close();
+
+        } while (opcion != 10);
+
+        lector.close();
     }
 }
